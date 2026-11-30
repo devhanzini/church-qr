@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Service Materials</title>
+<style>
+  :root { --brand:#5b2a86; --bg:#f7f4fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Arial,sans-serif; background:var(--bg); color:#222; }
+  header { background:var(--brand); color:#fff; padding:28px 20px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; }
+  header p { margin:0; opacity:.85; }
+  main { max-width:520px; margin:24px auto; padding:0 16px; }
+  a.card { display:flex; align-items:center; gap:16px; background:#fff; border-radius:14px;
+           padding:20px; margin-bottom:14px; text-decoration:none; color:inherit;
+           box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  a.card:active { transform:scale(.98); }
+  .icon { font-size:2rem; }
+  .title { font-weight:600; font-size:1.1rem; }
+  .sub { font-size:.85rem; color:#666; }
+  footer { text-align:center; font-size:.8rem; color:#777; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⛪ Welcome to Church</h1>
+  <p id="date">This Sunday's materials</p>
+</header>
+<main>
+  <a class="card" href="pdfs/order-of-service.pdf">
+    <span class="icon">📋</span>
+    <span><div class="title">Order of Service</div><div class="sub">Tap to view</div></span>
+  </a>
+  <a class="card" href="pdfs/choir-lyrics.pdf">
+    <span class="icon">🎵</span>
+    <span><div class="title">Choir Lyrics</div><div class="sub">Tap to view</div></span>
+  </a>
+  <a class="card" href="pdfs/lesson-note.pdf">
+    <span class="icon">📖</span>
+    <span><div class="title">Lesson Note</div><div class="sub">Tap to view</div></span>
+  </a>
+</main>
+<footer>Edit the church name in index.html</footer>
+<script>
+  document.getElementById('date').textContent =
+    new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+</script>
+</body>
+</html>
