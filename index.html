@@ -7,8 +7,9 @@
 <style>
   :root { --brand:#5b2a86; --bg:#f7f4fb; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,Segoe UI,Arial,sans-serif; background:var(--bg); color:#222; }
-  header { background:var(--brand); color:#fff; padding:28px 20px; text-align:center; }
+  body { margin:0; min-height:100vh; font-family:system-ui,Segoe UI,Arial,sans-serif; color:#222;
+         background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)), url('church.jpg') center/cover no-repeat fixed var(--bg); }
+  header { background:rgba(91,42,134,.88); color:#fff; padding:28px 20px; text-align:center; }
   header h1 { margin:0 0 6px; font-size:1.5rem; }
   header p { margin:0; opacity:.85; }
   main { max-width:520px; margin:24px auto; padding:0 16px; }
@@ -19,7 +20,7 @@
   .icon { font-size:2rem; }
   .title { font-weight:600; font-size:1.1rem; }
   .sub { font-size:.85rem; color:#666; }
-  footer { text-align:center; font-size:.8rem; color:#777; padding:20px; }
+  footer { text-align:center; font-size:.8rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); padding:20px; }
 </style>
 </head>
 <body>
@@ -35,10 +36,6 @@
   <a class="card" href="pdfs/choir-lyrics.pdf">
     <span class="icon">🎵</span>
     <span><div class="title">Choir Lyrics</div><div class="sub">Tap to view</div></span>
-  </a>
-  <a class="card" href="pdfs/lesson-note.pdf">
-    <span class="icon">📖</span>
-    <span><div class="title">Lesson Note</div><div class="sub">Tap to view</div></span>
   </a>
 </main>
 <footer>181, Ikorodu road Lagos</footer>

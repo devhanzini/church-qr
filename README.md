@@ -10,7 +10,7 @@ Live address: https://dev3zini.github.io/church-qr/
    Put the printed QR code on bulletins, banners and pews. It never changes.
 
 ## Every week
-Replace these three files in `pdfs/` (keep the exact names), then:
+Replace these two files in `pdfs/` (keep the exact names), then:
 
     git add pdfs && git commit -m "Update materials" && git push
 
@@ -18,4 +18,3 @@ Or upload them via the github.com web page (Add file > Upload files). The site u
 
 - pdfs/order-of-service.pdf
 - pdfs/choir-lyrics.pdf
-- pdfs/lesson-note.pdf
