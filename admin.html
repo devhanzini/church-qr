@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Upload Service Materials</title>
+<style>
+  :root { --brand:#5b2a86; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Arial,sans-serif; color:#222; background:#f7f4fb; }
+  header { background:var(--brand); color:#fff; padding:20px; text-align:center; }
+  header h1 { margin:0; font-size:1.3rem; }
+  main { max-width:520px; margin:20px auto; padding:0 16px; }
+  .box { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  .hint { font-size:.8rem; color:#666; margin:4px 0 0; }
+  input[type=password], input[type=file] { width:100%; font-size:1rem; padding:8px 0; }
+  input[type=password] { padding:10px; border:1px solid #ccc; border-radius:8px; }
+  button { width:100%; padding:14px; font-size:1.05rem; border:0; border-radius:10px; background:var(--brand); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .link { background:none; color:var(--brand); padding:6px; font-size:.85rem; width:auto; }
+  #log { white-space:pre-wrap; font-size:.9rem; }
+  .ok { color:#1a7f37; } .err { color:#c62828; }
+</style>
+</head>
+<body>
+<header><h1>Upload This Week's Materials</h1></header>
+<main>
+  <div class="box">
+    <label for="token">GitHub access token</label>
+    <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+    <p class="hint">Saved only in this browser. <button class="link" type="button" onclick="forget()">Forget token</button></p>
+  </div>
+
+  <div class="box">
+    <label for="f-order">📋 Order of Service (PDF)</label>
+    <input type="file" id="f-order" accept="application/pdf,.pdf">
+  </div>
+  <div class="box">
+    <label for="f-choir">🎵 Choir Lyrics (PDF)</label>
+    <input type="file" id="f-choir" accept="application/pdf,.pdf">
+  </div>
+  <div class="box">
+    <label for="f-audio">🎙️ Pastor's Message (MP3)</label>
+    <input type="file" id="f-audio" accept="audio/mpeg,.mp3">
+    <p class="hint">Keep it under 25 MB if you can (e.g. export at 64 kbps mono).</p>
+  </div>
+
+  <button id="go" onclick="uploadAll()">Upload</button>
+  <div class="box" id="logBox" hidden><div id="log"></div></div>
+</main>
+
+<script>
+  const REPO = 'devhanzini/church-qr';
+  const BRANCH = 'main';
+  const MAX_MB = 90; // GitHub rejects files of 100 MB or more
+  const FILES = [
+    { input:'f-order', path:'pdfs/order-of-service.pdf', name:'Order of Service', ext:'.pdf' },
+    { input:'f-choir', path:'pdfs/choir-lyrics.pdf',     name:'Choir Lyrics',     ext:'.pdf' },
+    { input:'f-audio', path:'audio/pastor-message.mp3',  name:"Pastor's Message", ext:'.mp3' },
+  ];
+
+  const tokenEl = document.getElementById('token');
+  tokenEl.value = localStorage.getItem('gh_token') || '';
+  function forget() { localStorage.removeItem('gh_token'); tokenEl.value = ''; }
+
+  function log(msg, cls) {
+    document.getElementById('logBox').hidden = false;
+    const line = document.createElement('div');
+    if (cls) line.className = cls;
+    line.textContent = msg;
+    document.getElementById('log').appendChild(line);
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1]);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function api(url, token, opts = {}) {
+    return fetch('https://api.github.com/repos/' + REPO + '/contents/' + url, {
+      ...opts,
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opts.headers || {}) },
+    });
+  }
+
+  async function uploadOne(f, file, token) {
+    if (!file.name.toLowerCase().endsWith(f.ext)) throw new Error('please choose a ' + f.ext + ' file');
+    if (file.size > MAX_MB * 1024 * 1024) throw new Error('file is larger than ' + MAX_MB + ' MB');
+
+    // An existing file must be replaced by naming its current version (sha).
+    let sha;
+    const head = await api(f.path + '?ref=' + BRANCH, token, { cache:'no-store' });
+    if (head.ok) sha = (await head.json()).sha;
+    else if (head.status !== 404) throw new Error(await errorText(head));
+
+    const res = await api(f.path, token, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Update ' + f.name + ' (uploaded from admin page)',
+        content: await toBase64(file),
+        branch: BRANCH,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+    if (!res.ok) throw new Error(await errorText(res));
+  }
+
+  async function errorText(res) {
+    if (res.status === 401) return 'the token is wrong or has expired';
+    if (res.status === 403 || res.status === 404) return 'the token is not allowed to write to ' + REPO;
+    try { return (await res.json()).message || res.statusText; } catch { return res.statusText; }
+  }
+
+  async function uploadAll() {
+    const token = tokenEl.value.trim();
+    if (!token) { alert('Please paste your GitHub access token first.'); return; }
+    const chosen = FILES.map(f => ({ f, file: document.getElementById(f.input).files[0] })).filter(x => x.file);
+    if (!chosen.length) { alert('Please choose at least one file.'); return; }
+
+    localStorage.setItem('gh_token', token);
+    const btn = document.getElementById('go');
+    btn.disabled = true;
+    document.getElementById('log').textContent = '';
+
+    let okCount = 0;
+    // One at a time: parallel commits to the same branch conflict with each other.
+    for (const { f, file } of chosen) {
+      log('Uploading ' + f.name + '…');
+      try { await uploadOne(f, file, token); log('✓ ' + f.name + ' uploaded', 'ok'); okCount++; }
+      catch (e) { log('✗ ' + f.name + ': ' + e.message, 'err'); }
+    }
+    if (okCount) log('\nDone. The website updates in about 1–2 minutes.', 'ok');
+    btn.disabled = false;
+  }
+</script>
+</body>
+</html>

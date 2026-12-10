@@ -17,6 +17,11 @@
            padding:20px; margin-bottom:14px; text-decoration:none; color:inherit;
            box-shadow:0 2px 8px rgba(0,0,0,.08); }
   a.card:active { transform:scale(.98); }
+  .audio-card { display:block; background:#fff; border-radius:14px; padding:20px; margin-bottom:14px;
+                box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .audio-card[hidden] { display:none; }
+  .audio-head { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+  .audio-card audio { width:100%; }
   .icon { font-size:2rem; }
   .title { font-weight:600; font-size:1.1rem; }
   .sub { font-size:.85rem; color:#666; }
@@ -37,11 +42,22 @@
     <span class="icon">🎵</span>
     <span><div class="title">Choir Lyrics</div><div class="sub">Tap to view</div></span>
   </a>
+  <div class="card audio-card" id="audioCard" hidden>
+    <div class="audio-head">
+      <span class="icon">🎙️</span>
+      <span><div class="title">Pastor's Message</div><div class="sub">Tap play to listen</div></span>
+    </div>
+    <audio controls preload="none" src="audio/pastor-message.mp3"></audio>
+  </div>
 </main>
 <footer>181, Ikorodu road Lagos</footer>
 <script>
   document.getElementById('date').textContent =
     new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // Show the Pastor's Message card only when an audio file has been uploaded.
+  fetch('audio/pastor-message.mp3', { method:'HEAD', cache:'no-store' })
+    .then(r => { if (r.ok) document.getElementById('audioCard').hidden = false; })
+    .catch(() => {});
 </script>
 </body>
 </html>

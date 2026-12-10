@@ -9,12 +9,19 @@ Live address: https://dev3zini.github.io/church-qr/
 4. After ~1 minute open the live address, then open `qr.html` locally, click Generate, then Print.
    Put the printed QR code on bulletins, banners and pews. It never changes.
 
-## Every week
-Replace these two files in `pdfs/` (keep the exact names), then:
+## Every week (from any browser, no git needed)
+Open https://devhanzini.github.io/church-qr/admin.html, choose the files, tap **Upload**.
+The site updates in 1–2 minutes. Upload only the files that changed.
 
-    git add pdfs && git commit -m "Update materials" && git push
+- Order of Service (PDF) -> pdfs/order-of-service.pdf
+- Choir Lyrics (PDF) -> pdfs/choir-lyrics.pdf
+- Pastor's Message (MP3) -> audio/pastor-message.mp3 (the audio card appears on the home page once this exists)
 
-Or upload them via the github.com web page (Add file > Upload files). The site updates in about a minute.
+### One-time: create the access token the admin page needs
+1. github.com > your profile picture > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+2. Repository access: "Only select repositories" > `church-qr`.
+3. Permissions > Repository permissions > **Contents: Read and write**. Nothing else.
+4. Generate, copy it, paste it into the admin page. The browser remembers it.
+   Anyone with this token can change the site, so only give it to people who upload materials.
 
-- pdfs/order-of-service.pdf
-- pdfs/choir-lyrics.pdf
+You can still update the site the old way (git push, or github.com > Add file > Upload files).
