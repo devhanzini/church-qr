@@ -19,6 +19,7 @@
   input[type=password] { padding:10px; border:1px solid #ccc; border-radius:8px; }
   button { width:100%; padding:14px; font-size:1.05rem; border:0; border-radius:10px; background:var(--brand); color:#fff; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
+  .del { background:#fff; color:#c62828; border:1px solid #c62828; padding:8px; font-size:.9rem; margin-top:10px; }
   .link { background:none; color:var(--brand); padding:6px; font-size:.85rem; width:auto; }
   #log { white-space:pre-wrap; font-size:.9rem; }
   .ok { color:#1a7f37; } .err { color:#c62828; }
@@ -36,15 +37,18 @@
   <div class="box">
     <label for="f-order">📋 Order of Service (PDF)</label>
     <input type="file" id="f-order" accept="application/pdf,.pdf">
+    <button class="del" type="button" onclick="deleteFile('f-order')">Delete from website</button>
   </div>
   <div class="box">
     <label for="f-choir">🎵 Choir Lyrics (PDF)</label>
     <input type="file" id="f-choir" accept="application/pdf,.pdf">
+    <button class="del" type="button" onclick="deleteFile('f-choir')">Delete from website</button>
   </div>
   <div class="box">
     <label for="f-audio">🎙️ Pastor's Message (MP3)</label>
     <input type="file" id="f-audio" accept="audio/mpeg,.mp3">
     <p class="hint">Keep it under 25 MB if you can (e.g. export at 64 kbps mono).</p>
+    <button class="del" type="button" onclick="deleteFile('f-audio')">Delete from website</button>
   </div>
 
   <button id="go" onclick="uploadAll()">Upload</button>
@@ -111,10 +115,42 @@
     if (!res.ok) throw new Error(await errorText(res));
   }
 
+  async function deleteFile(inputId) {
+    const f = FILES.find(x => x.input === inputId);
+    const token = tokenEl.value.trim();
+    if (!token) { alert('Please paste your GitHub access token first.'); return; }
+    if (!confirm('Delete ' + f.name + ' from the website?')) return;
+    localStorage.setItem('gh_token', token);
+    document.querySelectorAll('button').forEach(b => b.disabled = true);
+    document.getElementById('log').textContent = '';
+    log('Deleting ' + f.name + '…');
+    try {
+      const head = await api(f.path + '?ref=' + BRANCH, token, { cache:'no-store' });
+      if (head.status === 404) { log(f.name + ' is not on the website (nothing to delete).'); return; }
+      if (!head.ok) throw new Error(await errorText(head));
+      const res = await api(f.path, token, {
+        method: 'DELETE',
+        body: JSON.stringify({ message: 'Delete ' + f.name + ' (from admin page)', sha: (await head.json()).sha, branch: BRANCH }),
+      });
+      if (!res.ok) throw new Error(await errorText(res));
+      log('✓ ' + f.name + ' deleted. The website updates in about 1–2 minutes.', 'ok');
+    } catch (e) {
+      log('✗ ' + f.name + ': ' + e.message, 'err');
+    } finally {
+      document.querySelectorAll('button').forEach(b => b.disabled = false);
+    }
+  }
+
   async function errorText(res) {
-    if (res.status === 401) return 'the token is wrong or has expired';
-    if (res.status === 403 || res.status === 404) return 'the token is not allowed to write to ' + REPO;
-    try { return (await res.json()).message || res.statusText; } catch { return res.statusText; }
+    let detail = res.statusText;
+    try { detail = (await res.json()).message || detail; } catch {}
+    const tail = ' [GitHub said: ' + res.status + ' ' + detail + ']';
+    if (res.status === 401) return 'the token is wrong or has expired' + tail;
+    if (res.status === 403 || res.status === 404)
+      return 'the token is not allowed to write to ' + REPO +
+             '. Check it was made on the devhanzini account, for the church-qr repo, with Contents: Read and write' + tail;
+    if (res.status === 413 || res.status === 422) return 'GitHub rejected the file (it may be too large)' + tail;
+    return detail + tail;
   }
 
   async function uploadAll() {

@@ -19,7 +19,7 @@
   a.card:active { transform:scale(.98); }
   .audio-card { display:block; background:#fff; border-radius:14px; padding:20px; margin-bottom:14px;
                 box-shadow:0 2px 8px rgba(0,0,0,.08); }
-  .audio-card[hidden] { display:none; }
+  .card[hidden] { display:none; }
   .audio-head { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
   .audio-card audio { width:100%; }
   .icon { font-size:2rem; }
@@ -34,15 +34,15 @@
   <p id="date">This Sunday's materials</p>
 </header>
 <main>
-  <a class="card" href="pdfs/order-of-service.pdf">
+  <a class="card" href="pdfs/order-of-service.pdf" data-file="pdfs/order-of-service.pdf" hidden>
     <span class="icon">📋</span>
     <span><div class="title">Order of Service</div><div class="sub">Tap to view</div></span>
   </a>
-  <a class="card" href="pdfs/choir-lyrics.pdf">
+  <a class="card" href="pdfs/choir-lyrics.pdf" data-file="pdfs/choir-lyrics.pdf" hidden>
     <span class="icon">🎵</span>
     <span><div class="title">Choir Lyrics</div><div class="sub">Tap to view</div></span>
   </a>
-  <div class="card audio-card" id="audioCard" hidden>
+  <div class="card audio-card" data-file="audio/pastor-message.mp3" hidden>
     <div class="audio-head">
       <span class="icon">🎙️</span>
       <span><div class="title">Pastor's Message</div><div class="sub">Tap play to listen</div></span>
@@ -54,10 +54,12 @@
 <script>
   document.getElementById('date').textContent =
     new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  // Show the Pastor's Message card only when an audio file has been uploaded.
-  fetch('audio/pastor-message.mp3', { method:'HEAD', cache:'no-store' })
-    .then(r => { if (r.ok) document.getElementById('audioCard').hidden = false; })
-    .catch(() => {});
+  // Show each card only when its file is on the site (files can be deleted from admin.html).
+  document.querySelectorAll('[data-file]').forEach(card => {
+    fetch(card.dataset.file, { method:'HEAD', cache:'no-store' })
+      .then(r => { if (r.ok) card.hidden = false; })
+      .catch(() => { card.hidden = false; });
+  });
 </script>
 </body>
 </html>

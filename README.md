@@ -12,6 +12,7 @@ Live address: https://dev3zini.github.io/church-qr/
 ## Every week (from any browser, no git needed)
 Open https://devhanzini.github.io/church-qr/admin.html, choose the files, tap **Upload**.
 The site updates in 1–2 minutes. Upload only the files that changed.
+To remove a file, tap its "Delete from website" button; its card disappears from the home page.
 
 - Order of Service (PDF) -> pdfs/order-of-service.pdf
 - Choir Lyrics (PDF) -> pdfs/choir-lyrics.pdf
