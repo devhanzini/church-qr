@@ -57,7 +57,16 @@
   // Show each card only when its file is on the site (files can be deleted from admin.html).
   document.querySelectorAll('[data-file]').forEach(card => {
     fetch(card.dataset.file, { method:'HEAD', cache:'no-store' })
-      .then(r => { if (r.ok) card.hidden = false; })
+      .then(r => {
+        if (!r.ok) return;
+        // Add a version tag that changes whenever the file changes, so phones don't show an old cached copy.
+        const v = encodeURIComponent((r.headers.get('ETag') || r.headers.get('Last-Modified') || Date.now()).toString().replace(/\W/g, ''));
+        const url = card.dataset.file + '?v=' + v;
+        if (card.tagName === 'A') card.href = url;
+        const audio = card.querySelector('audio');
+        if (audio) audio.src = url;
+        card.hidden = false;
+      })
       .catch(() => { card.hidden = false; });
   });
 </script>
